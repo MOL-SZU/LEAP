@@ -1,0 +1,21 @@
+[project]
+name = "leap"
+version = "0.1.0"
+description = "LEAP for empirical Pareto-front completion"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "matplotlib>=3.8",
+    "numpy>=1.26",
+    "scipy>=1.12",
+    "torch>=2.4",
+]
+
+[project.optional-dependencies]
+training = ["schedulefree>=1.4"]
+
+[tool.setuptools]
+packages = ["leap", "reporting"]
+py-modules = [
+    "run_leap",
+]

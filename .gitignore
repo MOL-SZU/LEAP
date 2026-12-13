@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+
+# Environments and editors
+.venv/
+venv/
+.env
+.idea/
+.vscode/
+.ipynb_checkpoints/
+.ssh_stage1_config
+
+# Generated experiment artifacts
+results/*
+!results/.gitkeep
+*.log
+
+# Local synchronization and browser-automation artifacts
+.tmp_*
+.tmp/
+.cstcloud-edge-debug/
+.cstcloud-edge-profile/
+anonymous-release/
+
+# Manuscript sources and local build/audit artifacts are maintained separately
+# from the executable research-code release.
+paper/
+
+# Local packaging and MATLAB artifacts
+*.tar.gz
+*.zip
+*.asv
+*.mex*
+texput.log
+
+# Generated figures and legacy audit snapshots
+outputs/
+_quarantine_legacy_20261012/
+
+# Operating systems
+.DS_Store
+Thumbs.db

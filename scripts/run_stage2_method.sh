@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $# -ne 1 ]]; then
+    echo "Usage: $0 {EA_NSGAII|EA_NSGAIII|EA_MOEAD|LEAP_NSGAII|LEAP_NSGAIII|LEAP_MOEAD}" >&2
+    exit 2
+fi
+
+method="$1"
+project_root="${PROJECT_ROOT:-/workspace/LEAP}"
+python_bin="${PYTHON_BIN:-/workspace/AF-model/.venv/bin/python}"
+platemo_root="${PLATEMO_ROOT:-/workspace/PlatEMO/PlatEMO}"
+output_root="${OUTPUT_DIR:-$project_root/results/stage2}"
+
+cd "$project_root"
+mkdir -p "$output_root"
+
+run_leap_or_ea() {
+    local algorithm="$1"
+    shift
+    local mode_args=("$@")
+    local common=(
+        --algorithms "$algorithm"
+        --runs 20
+        --seed 101
+        --device cuda
+        --platemo-root "$platemo_root"
+        --output-dir "$output_root"
+        --skip-completed
+        --no-plot
+        "${mode_args[@]}"
+    )
+
+    "$python_bin" -u run_leap.py \
+        "${common[@]}" \
+        --problems re21 re24 \
+        --population-size 100 \
+        --max-fe 100000
+
+    "$python_bin" -u run_leap.py \
+        "${common[@]}" \
+        --problems dtlz2 dtlz7 re31 re32 re34 re35 re37 \
+        --n-objectives 3 \
+        --population-size 91 \
+        --max-fe 91000
+}
+
+case "$method" in
+    EA_NSGAII) run_leap_or_ea NSGAII --ea-only ;;
+    EA_NSGAIII) run_leap_or_ea NSGAIII --ea-only ;;
+    EA_MOEAD) run_leap_or_ea MOEAD --ea-only ;;
+    LEAP_NSGAII) run_leap_or_ea NSGAII --ea-fill-split 90:10 ;;
+    LEAP_NSGAIII) run_leap_or_ea NSGAIII --ea-fill-split 90:10 ;;
+    LEAP_MOEAD) run_leap_or_ea MOEAD --ea-fill-split 90:10 ;;
+    *)
+        echo "Unsupported Stage 2 method: $method" >&2
+        exit 2
+        ;;
+esac
